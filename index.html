@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulatore di Diffrazione Raggi X: Bragg, Laue & Polveri</title>
+<style>
+:root{color-scheme:dark;--bg:#0f172a;--card:#1e293b;--inp:#0b1120;--ac:#38bdf8;--warm:#f59e0b;--grn:#10b981;--tx:#f1f5f9;--mu:#94a3b8;--bd:#334155;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bg)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:linear-gradient(90deg,#1e293b,#0f172a);padding:14px 20px;border-radius:12px;border:1px solid var(--bd);margin-bottom:14px}
+h1{font-size:1.25rem;color:var(--ac)}header p,header small{font-size:.82rem;color:var(--mu)}
+.layout{display:grid;grid-template-columns:350px 1fr;gap:14px;align-items:start}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}}
+.side,.main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card,details.box{background:var(--card);border:1px solid var(--bd);border-radius:10px}
+.card{padding:14px}
+details.box>summary{padding:11px 14px;font-weight:600;font-size:.92rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+details.box[open]>summary{border-bottom:1px solid var(--bd);color:var(--ac)}
+details.box>summary::after{content:"▼";font-size:.7rem}
+.in{padding:12px;display:flex;flex-direction:column;gap:9px}
+details.help{background:rgba(56,189,248,.08);border-left:3px solid var(--ac);border-radius:4px;padding:6px 10px;font-size:.78rem;color:var(--mu)}
+details.help summary{cursor:pointer;color:var(--ac);font-weight:600}details.help p{margin-top:6px}
+.fg{display:flex;flex-direction:column;gap:3px}.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{font-size:.78rem;color:var(--mu);display:flex;justify-content:space-between;gap:6px}
+.val{color:var(--ac);font-weight:600;font-family:monospace}
+select,input[type=number]{width:100%;padding:6px 9px;background:var(--inp);border:1px solid var(--bd);border-radius:6px;color:var(--tx);font-size:.84rem}
+input[type=range]{width:100%;accent-color:var(--ac)}
+.bg{display:flex;gap:6px}
+.btn{flex:1;padding:6px;background:var(--inp);border:1px solid var(--bd);color:var(--tx);border-radius:6px;font-size:.8rem;cursor:pointer}
+.btn.on{background:var(--ac);color:#000;font-weight:600;border-color:var(--ac)}
+.ck{flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;color:var(--tx);cursor:pointer}.ck input{accent-color:var(--ac)}
+#cust{display:none;flex-direction:column;gap:8px;border-top:1px dashed var(--bd);padding-top:9px}#cust.v{display:flex}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.top{grid-template-columns:1fr}}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}.ch h2{font-size:.98rem}
+canvas{width:100%;height:auto;background:#050811;border:1px solid var(--bd);border-radius:8px;cursor:crosshair;display:block}
+.insp{background:linear-gradient(90deg,rgba(16,185,129,.15),rgba(56,189,248,.1));border:1px solid var(--grn);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.insp b.t{display:block;font-size:.8rem;color:var(--grn);margin-bottom:6px}
+.bd{display:inline-block;background:var(--inp);padding:3px 8px;border-radius:6px;border:1px solid var(--bd);font-family:monospace;font-size:.82rem;margin:0 6px 6px 0}.bd strong{color:var(--warm)}
+table{width:100%;border-collapse:collapse;font-size:.8rem;font-family:monospace}
+th,td{padding:3px 6px;text-align:right;border-bottom:1px solid var(--bd)}th{color:var(--mu);font-weight:600}th:first-child,td:first-child{text-align:left}
+.rule{font-size:.8rem;color:var(--mu);margin-bottom:8px}.rule strong{color:var(--warm)}
+.hint{font-size:.7rem;color:var(--mu);opacity:.85;line-height:1.3}.cap{font-size:.78rem;color:var(--mu);margin-top:8px}.cap b{color:var(--warm)}body.nh .hint,body.nh .cap{display:none}
+.rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.rec .btn{text-align:left;display:block}.rec small{display:block;font-weight:400;color:var(--mu);font-size:.7rem;margin-top:2px}
+</style></head><body>
+<header><div><h1>🔬 Laboratorio Virtuale di Diffrazione Raggi X</h1>
+<p>Bragg, Laue & Polveri: fattore di struttura, indici di Miller, pellicole e spettro 2θ</p></div>
+<small>Clicca su una macchia, un anello o un picco 2θ<br>per leggere gli indici di Miller (hkl)</small><div class="bg" style="min-width:230px"><button class="btn" id="rs">↺ Reset</button><button class="btn" id="cm">💬 Commenti</button></div></header>
+<div class="layout"><div class="side">
+
+<details class="box" open><summary>1. Campione & metodo</summary><div class="in">
+<details class="help"><summary>💡 Monocristallo vs polveri</summary><p>• <b>Laue</b>: cristallo fisso e fascio policromatico. Ogni piano (hkl) seleziona la λ che soddisfa Δk = G, cioè λ = −4π (k̂·G)/G².<br>• <b>Polveri</b>: cristalliti orientati a caso. Ogni famiglia di piani dà un cono di semiapertura 2θ, quindi anelli sulla pellicola e picchi in I(2θ).</p></details>
+<div class="fg"><label>Campione</label><select id="mode"><option value="single">Monocristallo (Laue a macchie)</option><option value="powder">Polveri (anelli di Debye-Scherrer)</option></select></div>
+<div class="fg"><label>Pellicola visualizzata</label><select id="film"><option value="tr">Pellicola 2: trasmissione (dopo il cristallo)</option><option value="back">Pellicola 1: back-reflection (prima del cristallo)</option></select></div>
+</div></details>
+
+<details class="box" open><summary>2. Materiale & struttura</summary><div class="in">
+<details class="help"><summary>💡 Fattore di struttura ed estinzioni</summary><p>I ∝ |S|², con S = Σ f<sub>j</sub> e<sup>−2πi(hx<sub>j</sub>+ky<sub>j</sub>+lz<sub>j</sub>)</sup>.<br>• BCC: presenti solo con h+k+l pari.<br>• FCC: h,k,l tutti pari o tutti dispari.<br>• Ioni isoelettronici (KCl, CsI): f<sub>A</sub> ≈ f<sub>B</sub>, quindi i termini in opposizione di fase si annullano e il reticolo sembra più simmetrico.</p></details>
+<div class="fg"><label>Cristallo</label><select id="cr">
+<option value="Si">Silicio (Si) - diamante (a = 5.431 Å)</option><option value="Al">Alluminio (Al) - FCC (4.050 Å)</option>
+<option value="NaCl" selected>NaCl - FCC biatomico (5.574 Å)</option><option value="KCl">KCl - isoelettronico (6.293 Å)</option>
+<option value="KBr">KBr - esercizio slide (6.600 Å)</option><option value="CsCl">CsCl - cubico primitivo (4.123 Å)</option>
+<option value="CsI">CsI - isoelettronico simil-BCC (4.567 Å)</option><option value="ZnS">ZnS - blenda (5.410 Å)</option>
+<option value="CaF2">Fluorite CaF₂ (5.463 Å)</option><option value="Fe">α-Fe - BCC (2.866 Å)</option><option value="custom">⚙️ Personalizzato (cubico)</option></select></div>
+<label class="ck"><input type="checkbox" id="ion" checked>Usa ioni (K⁺/Cl⁻ = 18 e⁻, Cs⁺/I⁻ = 54 e⁻)</label>
+<label class="ck"><input type="checkbox" id="forb" checked>Mostra i picchi estinti (S = 0) nello spettro</label>
+<div id="cust"><div class="fg"><label>Struttura</label><select id="cst"><option value="SC">Cubico semplice (SC)</option><option value="BCC">Corpo centrato (BCC)</option><option value="FCC">Facce centrate (FCC)</option><option value="CsCl">Tipo CsCl</option><option value="NaCl">Tipo NaCl</option><option value="Zb">Diamante / blenda</option><option value="Flu">Fluorite AB₂</option></select></div>
+<div class="r2"><div class="fg"><label>a (Å)</label><input type="number" id="ca" value="5" step="0.05" min="1.5" max="15"></div><div class="fg"><label>Z<sub>A</sub></label><input type="number" id="cza" value="11" min="1" max="92"></div></div>
+<div class="fg"><label>Z<sub>B</sub></label><input type="number" id="czb" value="17" min="1" max="92"></div></div>
+</div></details>
+
+<details class="box" open><summary>3. Sorgente & lunghezza d’onda</summary><div class="in">
+<details class="help"><summary>💡 Righe caratteristiche vs Bremsstrahlung</summary><p>Bragg e polveri usano radiazione monocromatica (Cu Kα₁ 1.5406 Å, Mo Kα₁ 0.7093 Å). Laue usa lo spettro continuo con λ<sub>min</sub> = 12.4 / V[kV] Å. In Laue monocromatico quasi nessun piano soddisfa la condizione.</p></details>
+<div class="fg"><label>Anodo</label><select id="an"><option value="1.5406">Cu Kα₁ (1.5406 Å)</option><option value="1.5444">Cu Kα₂ (1.5444 Å)</option><option value="1.3922">Cu Kβ (1.3922 Å)</option><option value="0.7093">Mo Kα₁ (0.7093 Å)</option><option value="0.6323">Mo Kβ (0.6323 Å)</option><option value="2.2897">Cr Kα₁ (2.2897 Å)</option><option value="1.789">Co Kα₁ (1.7890 Å)</option><option value="x">Manuale (sincrotrone)</option></select></div>
+<div class="fg"><label>λ monocromatica <span class="val" data-f="lam" data-u=" Å"></span></label><input type="range" id="lam" min="0.3" max="2.8" step="0.005" value="1.5406"></div>
+<div class="fg"><label>Spettro per Laue</label><select id="spec"><option value="poly">Policromatico (luce bianca)</option><option value="mono">Monocromatico (λ sopra)</option></select></div>
+<div class="r2"><div class="fg"><label>Tensione <span class="val" data-f="kv" data-u=" kV"></span></label><input type="range" id="kv" min="12" max="60" value="35"><small style="color:var(--mu);font-size:.72rem">λ<sub>min</sub> = <span id="lmin"></span> Å</small></div>
+<div class="fg"><label>λ<sub>max</sub> <span class="val" data-f="lmx" data-u=" Å"></span></label><input type="range" id="lmx" min="1" max="4" step="0.1" value="2.5"></div></div>
+</div></details>
+
+<details class="box" open><summary>4. Orientazione & fascio</summary><div class="in">
+<details class="help"><summary>💡 Simmetria degli assi</summary><p>Con il fascio lungo [100] vedi simmetria a 4 lobi, lungo [111] a 3 lobi (come la fluorite nelle slide), lungo [110] a 2. Gli slider ruotano il cristallo o inclinano il fascio. Valgono solo per il monocristallo.</p></details>
+<div class="bg" id="ob"><button class="btn on" data-o="100">[100] 2π/4</button><button class="btn" data-o="111">[111] 2π/3</button><button class="btn" data-o="110">[110] 2π/2</button></div>
+<div class="fg"><label>Pitch α <span class="val" data-f="rx" data-u="°"></span></label><input type="range" id="rx" min="-90" max="90" step="0.5" value="0"></div>
+<div class="fg"><label>Yaw β <span class="val" data-f="ry" data-u="°"></span></label><input type="range" id="ry" min="-90" max="90" step="0.5" value="0"></div>
+<div class="fg"><label>Roll γ <span class="val" data-f="rz" data-u="°"></span></label><input type="range" id="rz" min="-180" max="180" value="0"></div>
+<div class="fg"><label>Inclinazione fascio, orizzontale <span class="val" data-f="by" data-u="°"></span></label><input type="range" id="by" min="-35" max="35" value="0"></div>
+<div class="fg"><label>Inclinazione fascio, verticale <span class="val" data-f="bp" data-u="°"></span></label><input type="range" id="bp" min="-35" max="35" value="0"></div>
+</div></details>
+
+<details class="box" open><summary>5. Geometria delle pellicole</summary><div class="in">
+<details class="help"><summary>💡 Le due pellicole</summary><p>La pellicola 1 sta tra sorgente e cristallo, ha un foro per il fascio e raccoglie i raggi retrodiffusi (2θ &gt; 90°). La pellicola 2 sta dopo il cristallo e raccoglie i coni in avanti (2θ &lt; 90°). Più è lontana, più le macchie si allontanano dal centro. Lato pellicola: 80 mm.</p></details>
+<div class="fg"><label>Pellicola 1 → cristallo <span class="val" data-f="d1" data-u=" mm"></span></label><input type="range" id="d1" min="10" max="80" value="30"></div>
+<div class="fg"><label>Cristallo → pellicola 2 <span class="val" data-f="d2" data-u=" mm"></span></label><input type="range" id="d2" min="10" max="120" value="50"></div>
+</div></details>
+</div>
+
+<div class="main"><div class="card"><div class="ch"><h2>Ricette: i parametri per ottenere una figura</h2><small class="hint">Un clic applica i valori giusti, poi puoi modificarli</small></div><div id="rc" class="rec"></div></div><div class="top">
+<div class="card"><div class="ch"><h2 id="ft">Pellicola</h2><span class="bd" id="ns"></span></div><canvas id="fc" width="520" height="520"></canvas><p class="cap" id="cf"></p></div>
+<div class="card"><div class="insp"><b class="t">Ispettore</b><div id="ib" style="font-size:.85rem;color:var(--mu)">Clicca su una macchia, un anello o un picco.</div></div>
+<div class="rule" id="rule"></div><table id="tb"></table></div></div>
+<div class="card"><div class="ch"><h2>Modello 3D dell’esperimento</h2><label style="align-items:center;gap:8px;width:220px">Vista<input type="range" id="vw" min="-180" max="180" value="-30"></label></div><canvas id="vc" width="1040" height="400"></canvas><p class="cap" id="cs"></p></div>
+<div class="card"><div class="ch"><h2>Spettro diffrattometrico I(2θ) con λ fissa</h2><span class="bd" id="sl"></span></div><canvas id="sc" width="1040" height="320"></canvas><p class="cap" id="cp"></p></div>
+</div></div>
+
+<script>
+const $=i=>document.getElementById(i),TP=2*Math.PI,DG=Math.PI/180,N=14;
+const ST={SC:[0,[[0,0,0,0]]],BCC:[1,[[0,0,0,0]]],FCC:[2,[[0,0,0,0]]],CsCl:[0,[[0,0,0,0],[.5,.5,.5,1]]],NaCl:[2,[[0,0,0,0],[.5,.5,.5,1]]],Zb:[2,[[0,0,0,0],[.25,.25,.25,1]]],Flu:[2,[[0,0,0,0],[.25,.25,.25,1],[.75,.75,.75,1]]]};
+const TR=[[[0,0,0]],[[0,0,0],[.5,.5,.5]],[[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0]]];
+// struttura, a, Z_A neutro, Z_A ione, Z_B neutro, Z_B ione
+const CR={Si:['Zb',5.431,14,14,14,14],Al:['FCC',4.05,13,13],NaCl:['NaCl',5.574,11,10,17,18],KCl:['NaCl',6.293,19,18,17,18],KBr:['NaCl',6.6,19,18,35,36],CsCl:['CsCl',4.123,55,54,17,18],CsI:['CsCl',4.567,55,54,53,54],ZnS:['Zb',5.41,30,30,16,16],CaF2:['Flu',5.463,20,18,9,10],Fe:['BCC',2.866,26,26]};
+const RULE={SC:"nessuna estinzione",BCC:"h+k+l pari → S = 2f; dispari → S = 0",FCC:"h,k,l tutti pari o tutti dispari → S = 4f; misti → S = 0",CsCl:"nessuna estinzione, ma h+k+l dispari ∝ (f<sub>A</sub>−f<sub>B</sub>)²",NaCl:"FCC: tutti pari → 4(f<sub>A</sub>+f<sub>B</sub>); tutti dispari → 4(f<sub>A</sub>−f<sub>B</sub>); misti → 0",Zb:"FCC con base ¼[111]: h+k+l=4N → 4(f<sub>A</sub>+f<sub>B</sub>); 2N+1 → 4(f<sub>A</sub>±if<sub>B</sub>); 4N+2 → 4(f<sub>A</sub>−f<sub>B</sub>)",Flu:"FCC con F in ¼ e ¾: ammessi solo tutti pari o tutti dispari"};
+let ori="100",spots=[],rings=[],peaks=[],sel=null;
+const mm=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
+const mv=(R,v)=>R.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+const Rx=t=>[[1,0,0],[0,Math.cos(t),-Math.sin(t)],[0,Math.sin(t),Math.cos(t)]];
+const Ry=t=>[[Math.cos(t),0,Math.sin(t)],[0,1,0],[-Math.sin(t),0,Math.cos(t)]];
+const Rz=t=>[[Math.cos(t),-Math.sin(t),0],[Math.sin(t),Math.cos(t),0],[0,0,1]];
+const nr=v=>{const n=Math.hypot(...v);return v.map(x=>x/n)};
+const cx=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const OR={100:[[1,0,0],[0,1,0]],111:[[1,1,1],[1,-1,0]],110:[[1,1,0],[1,-1,0]]};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function rot(){const[e3,e1]=OR[ori].map(nr),e2=cx(e3,e1);
+ return mm(Rz(+$("rz").value*DG),mm(Ry(+$("ry").value*DG),mm(Rx(+$("rx").value*DG),[e1,e2,e3])))}
+function cur(){let k=$("cr").value,s,a,Z;
+ if(k=="custom"){s=$("cst").value;a=+$("ca").value;Z=[+$("cza").value,+$("czb").value]}
+ else{const c=CR[k],i=$("ion").checked?1:0;s=c[0];a=c[1];Z=[c[2+i],c.length>4?c[4+i]:c[2+i]]}
+ const[L,B]=ST[s],at=[];TR[L].forEach(t=>B.forEach(b=>at.push([t[0]+b[0],t[1]+b[1],t[2]+b[2],b[3]])));
+ return{s,a,Z,at}}
+function S2(c,h,k,l){const f=Math.exp(-1.7*Math.sqrt(h*h+k*k+l*l)/(2*c.a));let re=0,im=0;
+ for(const t of c.at){const p=TP*(h*t[0]+k*t[1]+l*t[2]),z=c.Z[t[3]]*f;re+=z*Math.cos(p);im+=z*Math.sin(p)}
+ return re*re+im*im}
+function calcPeaks(c,lam){const M={};
+ for(let h=-N;h<=N;h++)for(let k=-N;k<=N;k++)for(let l=-N;l<=N;l++){const m=h*h+k*k+l*l;if(!m||m>N*N)continue;
+  const o=M[m]||(M[m]={m,I:0,n:0,hkl:[h,k,l].map(Math.abs).sort((x,y)=>y-x)});o.n++;o.I+=S2(c,h,k,l)}
+ const r=Object.values(M).sort((a,b)=>a.m-b.m).filter(p=>p.m*lam*lam/(4*c.a*c.a)<=1);
+ let mx=1e-9;r.forEach(p=>{p.d=c.a/Math.sqrt(p.m);p.tt=2*Math.asin(lam/(2*p.d));p.ok=p.I>1e-3;
+  p.raw=p.I*(1+Math.cos(p.tt)**2)/(Math.sin(p.tt/2)**2*Math.cos(p.tt/2));if(p.ok)mx=Math.max(mx,p.raw)});
+ r.forEach(p=>p.rel=p.ok?p.raw/mx:0);return r}
+const hk=a=>"("+a.join("")+")";
+function bd(o){return Object.entries(o).map(([k,v])=>`<span class="bd">${k} <strong>${v}</strong></span>`).join("")}
+function show(o){$("ib").innerHTML=bd(o);}
+function drawFilm(c,lam){
+ const cv=$("fc"),x=cv.getContext("2d"),O=260,S=6.5,back=$("film").value=="back",D=+$(back?"d1":"d2").value;
+ x.fillStyle="#050811";x.fillRect(0,0,520,520);x.strokeStyle="#17223a";x.fillStyle="#475569";x.font="10px sans-serif";
+ for(let r=10;r<=40;r+=10){x.beginPath();x.arc(O,O,r*S,0,TP);x.stroke();x.fillText(r+" mm",O+r*S-32,O-3)}
+ x.beginPath();x.moveTo(O,0);x.lineTo(O,520);x.moveTo(0,O);x.lineTo(520,O);x.stroke();
+ spots=[];rings=[];x.shadowBlur=0;
+ $("ft").textContent=back?"Pellicola 1: back-reflection":"Pellicola 2: trasmissione";
+ if($("mode").value=="powder"){
+  peaks.forEach(p=>{if(!p.ok||(back?p.tt<=Math.PI/2:p.tt>=Math.PI/2))return;
+   const r=D*Math.tan(back?Math.PI-p.tt:p.tt)*S;if(r>380)return;const q=Math.sqrt(p.rel);
+   x.strokeStyle=`rgba(245,158,11,${.2+.8*q})`;x.lineWidth=1+2.5*q;x.beginPath();x.arc(O,O,r,0,TP);x.stroke();rings.push({r,p})});
+  x.lineWidth=1;$("ns").textContent=rings.length+" anelli"}
+ else{
+  const poly=$("spec").value=="poly",lmin=12.398/+$("kv").value,lmax=+$("lmx").value,R=rot(),g=TP/c.a,
+   kh=nr([Math.tan(+$("by").value*DG),Math.tan(+$("bp").value*DG),1]),L=[];
+  for(let h=-N;h<=N;h++)for(let k=-N;k<=N;k++)for(let l=-N;l<=N;l++){if(!(h||k||l))continue;
+   const G=mv(R,[h*g,k*g,l*g]),kg=kh[0]*G[0]+kh[1]*G[1]+kh[2]*G[2];if(kg>=0)continue;
+   const lm=-TP*2*kg/(G[0]**2+G[1]**2+G[2]**2);
+   if(poly?(lm<lmin||lm>lmax):Math.abs(lm-lam)>lam*.004)continue;
+   const I=S2(c,h,k,l);if(I<1e-3)continue;
+   const q=TP/lm,kp=[kh[0]*q+G[0],kh[1]*q+G[1],kh[2]*q+G[2]],kz=kp[2],kn=Math.hypot(...kp);
+   if(back?kz>=-.02*kn:kz<=.02*kn)continue;const f=D/Math.abs(kz),px=kp[0]*f,py=kp[1]*f;
+   if(Math.abs(px)>40||Math.abs(py)>40||(back&&Math.hypot(px,py)<2.5))continue;
+   L.push({h,k,l,lm,I,w:I*(poly?(lm/lmin-1)/(lm*lm):1),sx:O+px*S,sy:O-py*S,tt:Math.acos(Math.max(-1,Math.min(1,(kp[0]*kh[0]+kp[1]*kh[1]+kp[2]*kh[2])/kn))),n:gcd(gcd(Math.abs(h),Math.abs(k)),Math.abs(l))})}
+  const mx=Math.max(1e-9,...L.map(s=>s.w));
+  L.sort((a,b)=>a.w-b.w).forEach(s=>{const q=Math.sqrt(s.w/mx),col=poly?`hsl(${215-(s.lm-lmin)/(lmax-lmin)*185},90%,${55+15*q}%)`:"#fde68a";
+   x.shadowBlur=8;x.shadowColor=col;x.fillStyle=col;x.globalAlpha=.35+.65*q;x.beginPath();x.arc(s.sx,s.sy,1.5+3.5*q,0,TP);x.fill();s.q=q});
+  x.shadowBlur=0;x.globalAlpha=1;spots=L.reverse();$("ns").textContent=L.length+" macchie"}
+ if(back){x.fillStyle="#000";x.strokeStyle="#64748b";x.beginPath();x.arc(O,O,2.5*S,0,TP);x.fill();x.stroke()}
+ else{x.strokeStyle="#ef4444";x.beginPath();x.moveTo(O-6,O);x.lineTo(O+6,O);x.moveTo(O,O-6);x.lineTo(O,O+6);x.stroke()}
+ if(sel&&sel.sx){x.strokeStyle="#10b981";x.lineWidth=1.5;x.beginPath();x.arc(sel.sx,sel.sy,10,0,TP);x.stroke();x.lineWidth=1}}
+function drawSpec(c,lam){
+ const cv=$("sc"),x=cv.getContext("2d"),W=1040,H=320,L=44,B=34,T=14,Rr=10,X=t=>L+t/180*(W-L-Rr),Y=v=>H-B-v*(H-B-T-34);
+ x.clearRect(0,0,W,H);x.font="11px sans-serif";x.textAlign="center";x.fillStyle="#94a3b8";x.strokeStyle="#1e293b";
+ for(let t=0;t<=180;t+=20){x.beginPath();x.moveTo(X(t),T);x.lineTo(X(t),H-B);x.stroke();x.fillText(t+"°",X(t),H-B+14)}
+ x.fillText("2θ",W/2,H-6);x.beginPath();x.moveTo(L,H-B);x.lineTo(W-Rr,H-B);x.stroke();
+ const al=peaks.filter(p=>p.ok);x.beginPath();x.moveTo(L,H-B);
+ for(let px=L;px<=W-Rr;px+=1){const t=(px-L)/(W-L-Rr)*180;let v=0;al.forEach(p=>{const u=(t-p.tt/DG)/.4;if(Math.abs(u)<6)v+=p.rel*Math.exp(-.5*u*u)});x.lineTo(px,Y(Math.min(v,1)))}
+ x.lineTo(W-Rr,H-B);x.fillStyle="rgba(56,189,248,.25)";x.fill();x.strokeStyle="#38bdf8";x.stroke();
+ x.textAlign="left";
+ peaks.forEach(p=>{const t=p.tt/DG,px=X(t);
+  if(p.ok){if(p.rel>.03){x.save();x.translate(px+3,Y(p.rel)-5);x.rotate(-Math.PI/2);x.fillStyle="#f59e0b";x.fillText(hk(p.hkl),0,0);x.restore()}}
+  else if($("forb").checked){x.fillStyle="#ef4444";x.textAlign="center";x.fillText("×",px,H-B-4);x.textAlign="left"}
+  if(sel&&sel.p==p){x.strokeStyle="#10b981";x.setLineDash([4,3]);x.beginPath();x.moveTo(px,T);x.lineTo(px,H-B);x.stroke();x.setLineDash([])}});
+ $("sl").textContent="λ = "+lam.toFixed(4)+" Å · "+al.length+" picchi"}
+function table(c){$("rule").innerHTML="<strong>Regola di selezione:</strong> "+RULE[c.s];
+ $("tb").innerHTML="<tr><th>hkl</th><th>d (Å)</th><th>2θ (°)</th><th>I rel.</th></tr>"+peaks.filter(p=>p.ok).slice(0,9).map(p=>`<tr><td>${hk(p.hkl)}</td><td>${p.d.toFixed(3)}</td><td>${(p.tt/DG).toFixed(2)}</td><td>${(p.rel*100).toFixed(1)}</td></tr>`).join("")}
+function upd(){
+ document.querySelectorAll(".val[data-f]").forEach(e=>e.textContent=$(e.dataset.f).value+e.dataset.u);
+ $("lmin").textContent=(12.398/+$("kv").value).toFixed(2);$("cust").classList.toggle("v",$("cr").value=="custom");
+ const c=cur(),lam=+$("lam").value;peaks=calcPeaks(c,lam);sel=null;
+ drawFilm(c,lam);drawScene(c);drawSpec(c,lam);table(c);caps()}
+function pos(e,cv){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
+function pk(p,lam){show({"famiglia":hk(p.hkl),"d":p.d.toFixed(3)+" Å","2θ":(p.tt/DG).toFixed(2)+"°","Σ|S|²":p.I.toExponential(2),"piani equivalenti":p.n,"Bragg 2d sinθ":(2*p.d*Math.sin(p.tt/2)).toFixed(4)+" = λ "+lam.toFixed(4)+" Å"})}
+$("fc").onclick=e=>{const[px,py]=pos(e,$("fc")),lam=+$("lam").value;let b=null,bd=1e9;
+ if($("mode").value=="powder"){const r=Math.hypot(px-260,py-260);rings.forEach(o=>{const d=Math.abs(o.r-r);if(d<bd){bd=d;b=o}});
+  if(b&&bd<9){sel={p:b.p};pk(b.p,lam);drawFilm(cur(),lam);drawSpec(cur(),lam)}}
+ else{spots.forEach(s=>{const d=Math.hypot(s.sx-px,s.sy-py);if(d<bd){bd=d;b=s}});
+  if(b&&bd<14){sel=b;show({"hkl":hk([b.h,b.k,b.l]),"ordine n":b.n,"d":(cur().a/Math.hypot(b.h,b.k,b.l)).toFixed(3)+" Å","λ":b.lm.toFixed(3)+" Å","2θ":(b.tt/DG).toFixed(2)+"°","|S|²":b.I.toExponential(2),"Bragg":(2*cur().a/Math.hypot(b.h,b.k,b.l)*Math.sin(b.tt/2)).toFixed(3)+" = λ"});drawFilm(cur(),lam)}}};
+$("sc").onclick=e=>{const[px]=pos(e,$("sc")),t=(px-44)/(1040-54)*180;let b=null,bd=3;
+ peaks.forEach(p=>{if(!p.ok)return;const d=Math.abs(p.tt/DG-t);if(d<bd){bd=d;b=p}});
+ if(b){sel={p:b};pk(b,+$("lam").value);drawSpec(cur(),+$("lam").value);if($("mode").value=="powder")drawFilm(cur(),+$("lam").value);sel={p:b};drawSpec(cur(),+$("lam").value)}};
+$("an").onchange=()=>{if($("an").value!="x"){$("lam").value=$("an").value}upd()};
+$("lam").addEventListener("input",()=>{const o=[...$("an").options].find(o=>o.value!="x"&&Math.abs(+o.value-+$("lam").value)<1e-4);$("an").value=o?o.value:"x"});
+document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{ori=b.dataset.o;document.querySelectorAll("[data-o]").forEach(q=>q.classList.toggle("on",q==b));upd()});
+document.querySelectorAll("input,select").forEach(e=>{e.addEventListener("input",upd);e.addEventListener("change",upd)});
+function drawScene(c){
+ const x=$("vc").getContext("2d"),W=1040,H=400,ph=+$("vw").value*DG,th=-.4,sc=3,d1=+$("d1").value,d2=+$("d2").value,zc=(d2-d1)/2,back=$("film").value=="back",pw=$("mode").value=="powder",z1=back?-d1:d2,bt=[Math.tan(+$("by").value*DG),Math.tan(+$("bp").value*DG)],Bm=z=>[bt[0]*z,bt[1]*z,z];
+ const P=([X,Y,Z])=>{Z-=zc;const a=X*Math.cos(ph)+Z*Math.sin(ph),b=-X*Math.sin(ph)+Z*Math.cos(ph);return[W/2+a*sc,H/2-(Y*Math.cos(th)-b*Math.sin(th))*sc]};
+ const L=(p,q,col,w,al)=>{const A=P(p),B=P(q);x.globalAlpha=al||1;x.strokeStyle=col;x.lineWidth=w||1;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke();x.globalAlpha=1};
+ const T=(p,t,col)=>{const A=P(p);x.fillStyle=col;x.fillText(t,A[0]+6,A[1]-6)};
+ x.clearRect(0,0,W,H);x.font="12px sans-serif";
+ const quad=(z,act,t)=>{x.beginPath();[[-40,-40],[40,-40],[40,40],[-40,40]].forEach(([a,b],i)=>{const p=P([a,b,z]);i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.closePath();x.fillStyle=act?"rgba(56,189,248,.10)":"rgba(148,163,184,.05)";x.fill();x.strokeStyle=act?"#38bdf8":"#475569";x.lineWidth=act?1.6:1;x.stroke();T([-40,40,z],t,act?"#38bdf8":"#64748b")};
+ quad(-d1,back,"Pellicola 1 (back)");quad(d2,!back,"Pellicola 2 (trasmissione)");
+ x.strokeStyle="#64748b";x.lineWidth=1;x.beginPath();for(let i=0;i<=24;i++){const a=P([2.5*Math.cos(i*TP/24),2.5*Math.sin(i*TP/24),-d1]);i?x.lineTo(a[0],a[1]):x.moveTo(a[0],a[1])}x.stroke();
+ if(pw)rings.slice(0,14).forEach(o=>{const r=o.r/6.5,pt=[];for(let i=0;i<=48;i++)pt.push([r*Math.cos(i*TP/48),r*Math.sin(i*TP/48),z1]);x.strokeStyle="#f59e0b";x.lineWidth=1.5;x.beginPath();pt.forEach((p,i)=>{const a=P(p);i?x.lineTo(a[0],a[1]):x.moveTo(a[0],a[1])});x.stroke();for(let i=0;i<48;i+=8)L([0,0,0],pt[i],"#f59e0b",1,.35)});
+ else spots.slice(0,70).forEach(s=>{const p=[(s.sx-260)/6.5,(260-s.sy)/6.5,z1];L([0,0,0],p,"#fbbf24",1,.25+.5*s.q);const A=P(p);x.fillStyle="#fbbf24";x.beginPath();x.arc(A[0],A[1],2.5,0,TP);x.fill()});
+ const cube=(R,s,o,at)=>{const V=[];for(let i=0;i<8;i++)V.push(mv(R,[(i&1?.5:-.5)*s,(i&2?.5:-.5)*s,(i&4?.5:-.5)*s]).map((v,k)=>v+o[k]));for(let i=0;i<8;i++)for(let b=1;b<8;b<<=1)if(!(i&b))L(V[i],V[i|b],"#e2e8f0",1.2);
+  if(at)at.forEach(t=>{const p=mv(R,t.slice(0,3).map(v=>(((v%1)+1)%1-.5)*s)).map((v,k)=>v+o[k]),A=P(p);x.fillStyle=t[3]?"#f59e0b":"#38bdf8";x.beginPath();x.arc(A[0],A[1],t[3]?3:4,0,TP);x.fill()})};
+ if(pw)for(let i=0;i<7;i++)cube(mm(Ry(i*1.3+.4),Rx(i*.9+.2)),9,[(i%3-1)*8,((i*5)%3-1)*8,((i*2)%3-1)*8]);else cube(rot(),20,[0,0,0],c.at);
+ const z0=-d1-30;L(Bm(z0),Bm(d2+12),"#ef4444",2);x.fillStyle="#ef4444";const S0=P(Bm(z0));x.beginPath();x.arc(S0[0],S0[1],6,0,TP);x.fill();
+ T(Bm(z0),"Sorgente X","#ef4444");T(Bm(z0/2),"fascio k","#ef4444");T([0,-16,0],pw?"Polvere (cristalli a caso)":"Cristallo","#e2e8f0");
+ if(!pw){x.fillStyle="#38bdf8";x.fillText("● atomo A",14,H-12);x.fillStyle="#f59e0b";x.fillText("● atomo B",96,H-12)}}
+function caps(){const pw=$("mode").value=="powder";
+ $("cf").innerHTML=pw?"<b>Debye-Scherrer:</b> ogni anello è una famiglia di piani (hkl), con raggio = distanza × tan 2θ. Per più anelli usa una λ più piccola (Mo Kα₁) o la pellicola di back-reflection.":"<b>Laue:</b> ogni macchia è un piano (hkl) che trova la sua λ nello spettro bianco, quindi la figura riproduce la simmetria del reticolo reciproco. Qui vedi <b>solo Laue</b>: Bragg e Laue sono la stessa condizione (2d sinθ = λ ⇔ Δk = G), il grafico 2θ sotto è la vista a λ fissa. Per la simmetria prova gli assi [100], [111], [110].";
+ $("cs").innerHTML=pw?"<b>Polveri:</b> tanti microcristalli orientati a caso, quindi i raggi diffratti formano coni attorno al fascio (rosso) e sulla pellicola attiva restano gli anelli.":"<b>Rosso:</b> fascio X. <b>Cubetto:</b> cella del cristallo con atomi A e B, orientata come da sezione 4. <b>Linee gialle:</b> i raggi diffratti (i 70 più intensi) verso la pellicola attiva; cambia pellicola per vedere l’altra. Muovi «Vista» per ruotare la scena.";
+ $("cp").innerHTML="<b>Diffrattogramma a λ fissa (Bragg/polveri):</b> ogni picco è una famiglia (hkl) con 2θ da 2d sinθ = λ e altezza ∝ |S|² × molteplicità × fattore di Lorentz-polarizzazione. La <b style=\"color:#ef4444\">×</b> rossa è una riflessione vietata (S = 0). Più picchi: λ piccola. Picchi più radi: λ grande. Non dipende da orientazione né da campione."}
+const DEF={};document.querySelectorAll("input,select").forEach(e=>DEF[e.id]=e.type=="checkbox"?e.checked:e.value);
+function setOri(o){ori=o;document.querySelectorAll("[data-o]").forEach(q=>q.classList.toggle("on",q.dataset.o==o))}
+function setAll(o){for(const k in o){const e=$(k);if(e.type=="checkbox")e.checked=o[k];else e.value=o[k]}}
+$("rs").onclick=()=>{setAll(DEF);setOri("100");upd()};
+$("cm").onclick=()=>document.body.classList.toggle("nh");
+const RC=[
+["Laue a 4 lobi","Monocristallo, trasmissione, [100], luce bianca",{cr:"NaCl"},"100"],
+["Laue a 3 lobi","Fluorite con [111] lungo il fascio",{cr:"CaF2"},"111"],
+["Laue a 2 lobi","Silicio con [110] lungo il fascio",{cr:"Si"},"110"],
+["Laue deformato","Come il 4 lobi con pitch 12° e yaw 8°: la simmetria si perde",{rx:12,ry:8},"100"],
+["Back-reflection","Pellicola 1 con luce bianca: macchie a 2θ > 90°",{film:"back",kv:50},"100"],
+["Laue monocromatico","Spettro monocromatico: quasi nessuna macchia",{spec:"mono"},"100"],
+["Anelli di Debye","Polveri di Al, Cu Kα₁, trasmissione",{mode:"powder",cr:"Al"},"100"],
+["Anelli di back","Polveri di Al con Mo Kα₁: anelli anche oltre 90°",{mode:"powder",cr:"Al",film:"back",an:"0.7093",lam:0.7093},"100"],
+["KCl sembra SC","Polveri con ioni: restano solo i picchi pari. Togli «Usa ioni» per vedere gli altri",{mode:"powder",cr:"KCl"},"100"]];
+RC.forEach(([n,d,o,or])=>{const b=document.createElement("button");b.className="btn";b.innerHTML="<b>"+n+"</b><small>"+d+"</small>";b.onclick=()=>{setAll({...DEF,...o});setOri(or);upd()};$("rc").append(b)});
+const HINT={mode:"Monocristallo = macchie (Laue). Polveri = anelli.",film:"Trasmissione: raggi in avanti, 2θ < 90°. Back: 2θ > 90°.",cr:"Cambiano la cella a e le estinzioni.",ion:"Con ioni isoelettronici (KCl, CsI) i picchi dispari si spengono.",forb:"Una × rossa nello spettro = riflessione con S = 0.",an:"Preset di λ, usato per polveri e spettro 2θ.",lam:"λ piccola: più picchi e anelli. λ grande: meno.",spec:"Policromatico = Laue vero. Monocromatico: quasi nessuna macchia.",kv:"Più kV, λ_min più bassa: più macchie a 2θ grandi.",lmx:"Limite superiore dello spettro bianco.",ob:"Asse del cristallo lungo il fascio: 4, 3 o 2 lobi.",rz:"Roll ruota la figura attorno al fascio. Pitch e yaw la deformano.",bp:"Inclinare il fascio rompe la simmetria.",d1:"Più lontana, più grande la figura.",d2:"Più lontana, più grande la figura."};
+for(const k in HINT){const e=$(k),h=document.createElement("small");h.className="hint";h.textContent=HINT[k];const t=e.closest(".fg");t?t.append(h):(e.closest("label")||e).after(h)}
+upd();
+</script></body></html>
